@@ -1,0 +1,31 @@
+# Flask Web Framework
+Flask==3.0.0
+Flask-CORS==4.0.0
+Werkzeug==3.0.1
+
+# Firebase Admin SDK
+firebase-admin==6.3.0
+
+# Image Processing
+Pillow==10.2.0
+numpy==1.26.3
+
+# Machine Learning (optional - for full model)
+# Uncomment these if you want to use the trained TensorFlow model
+# tensorflow==2.15.0
+# keras==3.0.2
+
+# For lightweight ML inference (alternative to TensorFlow)
+# onnxruntime==1.16.3
+
+# QR Code Generation
+qrcode[pil]==7.4.2
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# UUID Generation
+uuid==1.30
+
+# Date/Time handling
+python-dateutil==2.8.2

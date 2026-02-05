@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Disease - AgriScan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="scan-body">
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <i class="fas fa-leaf"></i>
+                <span>AgriScan</span>
+            </a>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/scan" class="nav-link active">Scan</a>
+                <a href="/zones" class="nav-link">Zones</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="scan-main">
+        <div class="scan-container">
+            <!-- GPS Status Bar -->
+            <div class="gps-status-bar" id="gpsStatusBar">
+                <div class="gps-indicator">
+                    <i class="fas fa-satellite-dish" id="gpsIcon"></i>
+                    <span id="gpsStatus">Acquiring GPS...</span>
+                </div>
+                <div class="gps-coords" id="gpsCoords">
+                    <span>Lat: <span id="latValue">--</span></span>
+                    <span>Lng: <span id="lngValue">--</span></span>
+                </div>
+                <div class="gps-accuracy" id="gpsAccuracy">
+                    Accuracy: <span id="accuracyValue">--</span>m
+                </div>
+            </div>
+
+            <!-- Scan Mode Tabs -->
+            <div class="scan-tabs">
+                <button class="scan-tab active" data-mode="camera">
+                    <i class="fas fa-camera"></i>
+                    Live Camera
+                </button>
+                <button class="scan-tab" data-mode="upload">
+                    <i class="fas fa-upload"></i>
+                    Upload Image
+                </button>
+            </div>
+
+            <!-- Camera Mode -->
+            <div class="scan-mode" id="cameraMode">
+                <div class="camera-container">
+                    <video id="cameraPreview" autoplay playsinline></video>
+                    <canvas id="cameraCanvas" style="display: none;"></canvas>
+                    <div class="camera-overlay">
+                        <div class="scan-frame">
+                            <div class="frame-corner top-left"></div>
+                            <div class="frame-corner top-right"></div>
+                            <div class="frame-corner bottom-left"></div>
+                            <div class="frame-corner bottom-right"></div>
+                        </div>
+                        <p class="scan-hint">Position the plant in the frame</p>
+                    </div>
+                    <div class="camera-controls">
+                        <button class="camera-btn" id="switchCamera" title="Switch Camera">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="camera-btn capture-btn" id="captureBtn" title="Capture">
+                            <i class="fas fa-circle"></i>
+                        </button>
+                        <button class="camera-btn" id="toggleFlash" title="Flash">
+                            <i class="fas fa-bolt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Mode -->
+            <div class="scan-mode" id="uploadMode" style="display: none;">
+                <div class="upload-container">
+                    <div class="upload-zone" id="uploadZone">
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                        <div class="upload-content">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Drag & Drop Image Here</h3>
+                            <p>or click to browse</p>
+                            <span class="upload-formats">Supports: JPG, PNG, WEBP</span>
+                        </div>
+                    </div>
+                    <div class="upload-preview" id="uploadPreview" style="display: none;">
+                        <img id="previewImage" src="" alt="Preview">
+                        <button class="btn btn-outline" id="removeImage">
+                            <i class="fas fa-times"></i> Remove
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zone Selection -->
+            <div class="zone-selector">
+                <label for="zoneSelect">Select Zone (Optional)</label>
+                <select id="zoneSelect">
+                    <option value="">Auto-detect from GPS</option>
+                    <!-- Zones will be populated by JS -->
+                </select>
+            </div>
+
+            <!-- Analyze Button -->
+            <button class="btn btn-primary btn-lg btn-analyze" id="analyzeBtn" disabled>
+                <i class="fas fa-search"></i>
+                Analyze for Disease
+            </button>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-header">
+                    <h2><i class="fas fa-clipboard-check"></i> Analysis Results</h2>
+                </div>
+                
+                <!-- Disease Status -->
+                <div class="disease-status" id="diseaseStatus">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Disease Details -->
+                <div class="disease-details" id="diseaseDetails">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Treatment Recommendations -->
+                <div class="treatment-section" id="treatmentSection">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="results-actions">
+                    <button class="btn btn-outline" onclick="newScan()">
+                        <i class="fas fa-redo"></i>
+                        New Scan
+                    </button>
+                    <button class="btn btn-primary" onclick="saveToZone()">
+                        <i class="fas fa-save"></i>
+                        Save to Zone
+                    </button>
+                    <a href="/dashboard" class="btn btn-text">
+                        <i class="fas fa-chart-line"></i>
+                        View Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                <div class="loading-content">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                    </div>
+                    <h3>Analyzing Image...</h3>
+                    <p>Our AI is examining the plant for diseases</p>
+                    <div class="loading-progress">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zone {{ zone_id }} - AgriScan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body class="zone-detail-body">
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <i class="fas fa-leaf"></i>
+                <span>AgriScan</span>
+            </a>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/scan" class="nav-link">Scan</a>
+                <a href="/zones" class="nav-link active">Zones</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="zone-detail-main">
+        <div class="zone-detail-container">
+            <!-- Back Button -->
+            <a href="/zones" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Zones
+            </a>
+
+            <!-- Zone Header -->
+            <div class="zone-detail-header" id="zoneHeader">
+                <div class="zone-title-section">
+                    <div class="zone-badge" id="zoneBadge">
+                        <span class="zone-id">{{ zone_id }}</span>
+                    </div>
+                    <div class="zone-title-info">
+                        <h1 id="zoneTitle">Loading...</h1>
+                        <div class="zone-status" id="zoneStatus">
+                            <span class="status-badge">Loading</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="zone-actions">
+                    <button class="btn btn-outline" onclick="showQRCode()">
+                        <i class="fas fa-qrcode"></i>
+                        QR Code
+                    </button>
+                    <a href="/scan?zone={{ zone_id }}" class="btn btn-primary">
+                        <i class="fas fa-camera"></i>
+                        Scan Zone
+                    </a>
+                </div>
+            </div>
+
+            <!-- Zone Content -->
+            <div class="zone-detail-grid">
+                <!-- Zone Info Card -->
+                <div class="card zone-info-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-info-circle"></i> Zone Information</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid" id="zoneInfoGrid">
+                            <div class="info-item">
+                                <span class="info-label">Current Crop</span>
+                                <span class="info-value" id="currentCrop">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Soil Type</span>
+                                <span class="info-value" id="soilType">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Area</span>
+                                <span class="info-value" id="zoneArea">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Last Scan</span>
+                                <span class="info-value" id="lastScan">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QR Code Card -->
+                <div class="card qr-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-qrcode"></i> Zone QR Code</h2>
+                    </div>
+                    <div class="card-body qr-body">
+                        <canvas id="zoneQRCode"></canvas>
+                        <p class="qr-code-label">Scan to access zone info</p>
+                        <button class="btn btn-outline btn-sm" onclick="downloadZoneQR()">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Soil Details Card -->
+                <div class="card soil-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-mountain"></i> Soil Details</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="soil-info" id="soilInfo">
+                            <div class="soil-item">
+                                <span class="soil-label">Characteristics</span>
+                                <p class="soil-value" id="soilCharacteristics">-</p>
+                            </div>
+                            <div class="soil-item">
+                                <span class="soil-label">pH Range</span>
+                                <p class="soil-value" id="soilPH">-</p>
+                            </div>
+                            <div class="soil-item">
+                                <span class="soil-label">Suitable Crops</span>
+                                <div class="soil-tags" id="suitableCrops">-</div>
+                            </div>
+                            <div class="soil-item">
+                                <span class="soil-label">Recommended Amendments</span>
+                                <div class="soil-tags" id="soilAmendments">-</div>
+                            </div>
+                            <div class="soil-item">
+                                <span class="soil-label">Irrigation</span>
+                                <p class="soil-value" id="soilIrrigation">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crop Rotation Card -->
+                <div class="card rotation-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-sync-alt"></i> Crop Rotation Recommendations</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="rotation-info" id="rotationInfo">
+                            <div class="rotation-section">
+                                <h4><i class="fas fa-check-circle"></i> Good to Plant After</h4>
+                                <div class="rotation-tags good" id="goodAfter">-</div>
+                            </div>
+                            <div class="rotation-section">
+                                <h4><i class="fas fa-times-circle"></i> Avoid After</h4>
+                                <div class="rotation-tags avoid" id="avoidAfter">-</div>
+                            </div>
+                            <div class="rotation-section">
+                                <h4><i class="fas fa-arrow-right"></i> Benefits Next Crops</h4>
+                                <div class="rotation-tags benefits" id="benefitsNext">-</div>
+                            </div>
+                            <div class="rotation-period" id="rotationPeriod">
+                                <i class="fas fa-clock"></i>
+                                <span>Rotation period: -</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disease History Card -->
+                <div class="card history-card full-width">
+                    <div class="card-header">
+                        <h2><i class="fas fa-history"></i> Disease History</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="history-timeline" id="diseaseHistory">
+                            <div class="no-history">
+                                <i class="fas fa-check-circle"></i>
+                                <p>No disease history recorded</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- QR Modal -->
+    <div class="modal" id="qrModal">
+        <div class="modal-backdrop" onclick="closeQRModal()"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Zone QR Code</h2>
+                <button class="modal-close" onclick="closeQRModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body qr-modal-body">
+                <canvas id="modalQRCode"></canvas>
+                <p class="qr-zone-id">{{ zone_id }}</p>
+                <button class="btn btn-primary" onclick="downloadZoneQR()">
+                    <i class="fas fa-download"></i>
+                    Download QR Code
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ZONE_ID = "{{ zone_id }}";
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/zone-detail.js') }}"></script>
+</body>
+</html>

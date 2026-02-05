@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Info - AgriScan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-leaf"></i>
+            <span>AgriScan</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="/dashboard" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1><i class="fas fa-box"></i> Product Information</h1>
+                <p>Scan product QR codes for detailed information</p>
+            </div>
+
+            <!-- QR Scanner Section -->
+            <div class="card scanner-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-qrcode"></i> Scan Product QR Code</h2>
+                </div>
+                <div class="card-body">
+                    <div class="scanner-container">
+                        <video id="qr-video" class="scanner-video" playsinline></video>
+                        <div class="scanner-overlay">
+                            <div class="scanner-frame"></div>
+                        </div>
+                    </div>
+                    <div class="scanner-controls">
+                        <button id="start-scanner" class="btn btn-primary">
+                            <i class="fas fa-camera"></i> Start Scanner
+                        </button>
+                        <button id="stop-scanner" class="btn btn-secondary" style="display:none;">
+                            <i class="fas fa-stop"></i> Stop Scanner
+                        </button>
+                    </div>
+                    <p class="scanner-hint">Point your camera at a product QR code to see its farm origin and zone information</p>
+                </div>
+            </div>
+
+            <!-- Product Info Display -->
+            <div id="product-info" class="card product-info-card" style="display:none;">
+                <div class="card-header">
+                    <h2><i class="fas fa-seedling"></i> <span id="product-name">Product Details</span></h2>
+                </div>
+                <div class="card-body">
+                    <div class="product-grid">
+                        <!-- Origin Info -->
+                        <div class="info-section">
+                            <h3><i class="fas fa-map-marker-alt"></i> Origin Information</h3>
+                            <div class="info-item">
+                                <span class="label">Farm:</span>
+                                <span id="origin-farm" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Zone:</span>
+                                <span id="origin-zone" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">GPS Location:</span>
+                                <span id="origin-gps" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Harvest Date:</span>
+                                <span id="harvest-date" class="value">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Soil Info -->
+                        <div class="info-section">
+                            <h3><i class="fas fa-mountain"></i> Soil Information</h3>
+                            <div class="info-item">
+                                <span class="label">Soil Type:</span>
+                                <span id="soil-type" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">pH Level:</span>
+                                <span id="soil-ph" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Organic Matter:</span>
+                                <span id="soil-organic" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Nitrogen (N):</span>
+                                <span id="soil-nitrogen" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Phosphorus (P):</span>
+                                <span id="soil-phosphorus" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Potassium (K):</span>
+                                <span id="soil-potassium" class="value">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Health Status -->
+                        <div class="info-section">
+                            <h3><i class="fas fa-heartbeat"></i> Health Status</h3>
+                            <div id="health-status-container">
+                                <div class="health-badge" id="health-badge">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Healthy</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Last Inspection:</span>
+                                <span id="last-inspection" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Pesticide Free:</span>
+                                <span id="pesticide-free" class="value">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Organic Certified:</span>
+                                <span id="organic-certified" class="value">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Growing Practices -->
+                        <div class="info-section">
+                            <h3><i class="fas fa-leaf"></i> Growing Practices</h3>
+                            <div id="practices-list" class="practices-list">
+                                <!-- Dynamically populated -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Traceability Timeline -->
+                    <div class="timeline-section">
+                        <h3><i class="fas fa-history"></i> Product Journey</h3>
+                        <div id="product-timeline" class="timeline">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Entry -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-keyboard"></i> Manual Code Entry</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="manual-code">Enter Product Code or Zone ID:</label>
+                        <div class="input-group">
+                            <input type="text" id="manual-code" placeholder="e.g., ZONE-A1-xxxx or PROD-xxxx">
+                            <button id="lookup-btn" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Look Up
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script>
+        let video = document.getElementById('qr-video');
+        let canvas = document.createElement('canvas');
+        let ctx = canvas.getContext('2d');
+        let scanning = false;
+        let animationFrame = null;
+
+        document.getElementById('start-scanner').addEventListener('click', startScanner);
+        document.getElementById('stop-scanner').addEventListener('click', stopScanner);
+        document.getElementById('lookup-btn').addEventListener('click', manualLookup);
+
+        async function startScanner() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' }
+                });
+                video.srcObject = stream;
+                video.play();
+                scanning = true;
+                
+                document.getElementById('start-scanner').style.display = 'none';
+                document.getElementById('stop-scanner').style.display = 'inline-flex';
+                
+                requestAnimationFrame(scanFrame);
+            } catch (err) {
+                alert('Camera access denied. Please enable camera permissions.');
+                console.error(err);
+            }
+        }
+
+        function stopScanner() {
+            scanning = false;
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+            document.getElementById('start-scanner').style.display = 'inline-flex';
+            document.getElementById('stop-scanner').style.display = 'none';
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+        }
+
+        function scanFrame() {
+            if (!scanning) return;
+            
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height);
+                
+                if (code) {
+                    handleQRCode(code.data);
+                    stopScanner();
+                    return;
+                }
+            }
+            
+            animationFrame = requestAnimationFrame(scanFrame);
+        }
+
+        function handleQRCode(data) {
+            console.log('QR Code detected:', data);
+            fetchProductInfo(data);
+        }
+
+        function manualLookup() {
+            const code = document.getElementById('manual-code').value.trim();
+            if (code) {
+                fetchProductInfo(code);
+            }
+        }
+
+        async function fetchProductInfo(code) {
+            try {
+                const response = await fetch(`/api/product/${encodeURIComponent(code)}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayProductInfo(data.product);
+                } else {
+                    alert(data.error || 'Product not found');
+                }
+            } catch (err) {
+                console.error('Error fetching product info:', err);
+                // Show demo data for hackathon
+                displayDemoProduct(code);
+            }
+        }
+
+        function displayProductInfo(product) {
+            document.getElementById('product-info').style.display = 'block';
+            
+            document.getElementById('product-name').textContent = product.name || 'Farm Product';
+            document.getElementById('origin-farm').textContent = product.farm_name || '-';
+            document.getElementById('origin-zone').textContent = product.zone_id || '-';
+            document.getElementById('origin-gps').textContent = product.gps || '-';
+            document.getElementById('harvest-date').textContent = product.harvest_date || '-';
+            
+            document.getElementById('soil-type').textContent = product.soil?.type || '-';
+            document.getElementById('soil-ph').textContent = product.soil?.ph || '-';
+            document.getElementById('soil-organic').textContent = product.soil?.organic_matter || '-';
+            document.getElementById('soil-nitrogen').textContent = product.soil?.nitrogen || '-';
+            document.getElementById('soil-phosphorus').textContent = product.soil?.phosphorus || '-';
+            document.getElementById('soil-potassium').textContent = product.soil?.potassium || '-';
+            
+            const healthBadge = document.getElementById('health-badge');
+            if (product.health_status === 'healthy') {
+                healthBadge.className = 'health-badge healthy';
+                healthBadge.innerHTML = '<i class="fas fa-check-circle"></i><span>Healthy</span>';
+            } else {
+                healthBadge.className = 'health-badge warning';
+                healthBadge.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Treatment Applied</span>';
+            }
+            
+            document.getElementById('last-inspection').textContent = product.last_inspection || '-';
+            document.getElementById('pesticide-free').textContent = product.pesticide_free ? 'Yes' : 'No';
+            document.getElementById('organic-certified').textContent = product.organic_certified ? 'Yes' : 'No';
+            
+            // Practices
+            const practicesList = document.getElementById('practices-list');
+            practicesList.innerHTML = '';
+            (product.practices || []).forEach(practice => {
+                const div = document.createElement('div');
+                div.className = 'practice-item';
+                div.innerHTML = `<i class="fas fa-check"></i> ${practice}`;
+                practicesList.appendChild(div);
+            });
+            
+            // Timeline
+            const timeline = document.getElementById('product-timeline');
+            timeline.innerHTML = '';
+            (product.timeline || []).forEach(event => {
+                const div = document.createElement('div');
+                div.className = 'timeline-item';
+                div.innerHTML = `
+                    <div class="timeline-date">${event.date}</div>
+                    <div class="timeline-content">
+                        <strong>${event.title}</strong>
+                        <p>${event.description}</p>
+                    </div>
+                `;
+                timeline.appendChild(div);
+            });
+            
+            document.getElementById('product-info').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayDemoProduct(code) {
+            const demoProduct = {
+                name: 'Organic Tomatoes',
+                farm_name: 'Green Valley Farm',
+                zone_id: code.includes('A1') ? 'A1' : 'A2',
+                gps: '12.9716, 77.5946',
+                harvest_date: new Date().toLocaleDateString(),
+                soil: {
+                    type: 'Loamy',
+                    ph: '6.5',
+                    organic_matter: '4.2%',
+                    nitrogen: 'Medium',
+                    phosphorus: 'High',
+                    potassium: 'Medium'
+                },
+                health_status: 'healthy',
+                last_inspection: new Date(Date.now() - 86400000).toLocaleDateString(),
+                pesticide_free: true,
+                organic_certified: true,
+                practices: [
+                    'Drip irrigation system',
+                    'Organic composting',
+                    'Companion planting',
+                    'Integrated pest management',
+                    'Cover crop rotation'
+                ],
+                timeline: [
+                    { date: '2024-01-15', title: 'Seeds Planted', description: 'Organic heirloom tomato seeds planted in zone A1' },
+                    { date: '2024-02-20', title: 'Transplanted', description: 'Seedlings transplanted to main field' },
+                    { date: '2024-03-10', title: 'First Bloom', description: 'Plants showing healthy flower development' },
+                    { date: '2024-04-25', title: 'Health Inspection', description: 'Passed organic certification inspection' },
+                    { date: '2024-05-15', title: 'Harvested', description: 'Ripe tomatoes harvested at peak freshness' }
+                ]
+            };
+            
+            displayProductInfo(demoProduct);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Zones - AgriScan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body class="zones-body">
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <i class="fas fa-leaf"></i>
+                <span>AgriScan</span>
+            </a>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/scan" class="nav-link">Scan</a>
+                <a href="/zones" class="nav-link active">Zones</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="zones-main">
+        <div class="zones-container">
+            <!-- Header -->
+            <div class="zones-header">
+                <div class="header-content">
+                    <h1>Farm Zones</h1>
+                    <p>Manage and monitor all your farm zones</p>
+                </div>
+                <button class="btn btn-primary" id="createZoneBtn">
+                    <i class="fas fa-plus"></i>
+                    Create New Zone
+                </button>
+            </div>
+
+            <!-- GPS-Based Zone Creation -->
+            <div class="card gps-zone-card" id="gpsZoneCard" style="display: none;">
+                <div class="card-header">
+                    <h2><i class="fas fa-map-marker-alt"></i> Create Zone with GPS</h2>
+                    <button class="btn-icon" onclick="closeGpsCard()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="gps-zone-content">
+                        <div class="gps-instructions">
+                            <h3>Walk the Zone Perimeter</h3>
+                            <p>Walk around your zone boundary. GPS will track your path and create the zone automatically.</p>
+                            <ol>
+                                <li>Click "Start Tracking" to begin</li>
+                                <li>Walk around the zone perimeter</li>
+                                <li>Return to starting point</li>
+                                <li>Click "Finish Zone" to save</li>
+                            </ol>
+                        </div>
+                        <div class="gps-tracking-status" id="gpsTrackingStatus">
+                            <div class="tracking-indicator inactive">
+                                <i class="fas fa-circle"></i>
+                                <span>Not Tracking</span>
+                            </div>
+                            <div class="tracking-points">
+                                Points captured: <span id="pointsCount">0</span>
+                            </div>
+                            <div class="current-coords">
+                                <span>Current: <span id="currentLat">--</span>, <span id="currentLng">--</span></span>
+                            </div>
+                        </div>
+                        <div class="gps-zone-form">
+                            <div class="form-group">
+                                <label for="zoneName">Zone Name</label>
+                                <input type="text" id="zoneName" placeholder="e.g., North Field">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="zoneCrop">Current Crop</label>
+                                    <select id="zoneCrop">
+                                        <option value="tomato">Tomato</option>
+                                        <option value="wheat">Wheat</option>
+                                        <option value="corn">Corn</option>
+                                        <option value="rice">Rice</option>
+                                        <option value="potato">Potato</option>
+                                        <option value="soybeans">Soybeans</option>
+                                        <option value="cabbage">Cabbage</option>
+                                        <option value="onion">Onion</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="zoneSoil">Soil Type</label>
+                                    <select id="zoneSoil">
+                                        <option value="loamy">Loamy</option>
+                                        <option value="clay">Clay</option>
+                                        <option value="sandy">Sandy</option>
+                                        <option value="silty">Silty</option>
+                                        <option value="peaty">Peaty</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="gps-zone-actions">
+                            <button class="btn btn-outline" id="startTrackingBtn">
+                                <i class="fas fa-play"></i>
+                                Start Tracking
+                            </button>
+                            <button class="btn btn-primary" id="finishZoneBtn" disabled>
+                                <i class="fas fa-check"></i>
+                                Finish Zone
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zones Grid -->
+            <div class="zones-grid" id="zonesGrid">
+                <!-- Zones will be populated by JS -->
+                <div class="loading-placeholder">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Loading zones...</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Zone Detail Modal -->
+    <div class="modal" id="zoneDetailModal">
+        <div class="modal-backdrop" onclick="closeZoneModal()"></div>
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="zoneDetailTitle">Zone Details</h2>
+                <button class="modal-close" onclick="closeZoneModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="zoneDetailBody">
+                <!-- Content populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="modal" id="qrModal">
+        <div class="modal-backdrop" onclick="closeQrModal()"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Zone QR Code</h2>
+                <button class="modal-close" onclick="closeQrModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body qr-modal-body">
+                <div class="qr-code-container">
+                    <canvas id="qrCodeCanvas"></canvas>
+                </div>
+                <p class="qr-zone-id" id="qrZoneId"></p>
+                <p class="qr-hint">Scan this QR code to access zone information</p>
+                <button class="btn btn-primary" onclick="downloadQR()">
+                    <i class="fas fa-download"></i>
+                    Download QR Code
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/zones.js') }}"></script>
+</body>
+</html>
